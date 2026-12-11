@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meja Jawapan · TanyaLinux</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1013">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<style>
+  :root{
+    --bg:#0E1013; --panel:#16191E; --panel2:#1D2128; --line:#2A2F38; --text:#ECEEF1; --mute:#8D94A0;
+    --lime:#C6F432; --lime-ink:#1B2200; --sky:#7CC4FF; --rose:#FF7A8A; --amber:#FFC562;
+    --sans:"Outfit", system-ui, sans-serif; --mono:"Fira Code", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans)}
+  body{min-height:100dvh; padding-bottom:env(safe-area-inset-bottom)}
+  button{font:inherit; color:inherit; cursor:pointer}
+  a{color:var(--sky)}
+  .wrap{max-width:720px; margin:0 auto; padding:16px 14px 90px}
+  .hidden{display:none !important}
+
+  /* kepala */
+  .top{position:sticky; top:0; z-index:5; background:rgba(14,16,19,.88); backdrop-filter:blur(12px);
+       border-bottom:1px solid var(--line); padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+  .top-in{max-width:720px; margin:0 auto; display:flex; align-items:center; gap:10px}
+  .mark{width:34px; height:34px; border-radius:10px; background:var(--lime); color:var(--lime-ink);
+        display:grid; place-items:center; font:600 14px var(--mono)}
+  .ttl{font-weight:800; font-size:18px; letter-spacing:-.02em; line-height:1}
+  .ttl small{display:block; font:500 11px var(--mono); color:var(--mute); margin-top:3px; letter-spacing:0}
+  .sp{flex:1}
+  .icon-btn{width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:var(--panel);
+            display:grid; place-items:center}
+  .icon-btn svg{width:18px; height:18px}
+  .spin svg{animation:sp .8s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* statistik */
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 14px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; text-align:left}
+  .stat b{display:block; font-size:28px; font-weight:800; letter-spacing:-.03em}
+  .stat span{font-size:12px; color:var(--mute)}
+  .stat[aria-pressed=true]{border-color:var(--lime); background:var(--panel2)}
+  .stat.s-baru b{color:var(--lime)} .stat.s-rakam b{color:var(--amber)} .stat.s-siap b{color:var(--sky)}
+
+  .search{width:100%; background:var(--panel); border:1px solid var(--line); border-radius:14px; color:var(--text);
+          font:15px var(--sans); padding:12px 14px; outline:none; margin-bottom:12px}
+  .search:focus{border-color:var(--mute)}
+
+  /* senarai */
+  .item{display:block; width:100%; text-align:left; background:var(--panel); border:1px solid var(--line);
+        border-radius:18px; padding:14px; margin-bottom:10px; transition:transform .1s}
+  .item:active{transform:scale(.985)}
+  .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .no{font:500 13px var(--mono); color:var(--mute)}
+  .chip{font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); color:var(--mute)}
+  .chip.ai{color:var(--lime); border-color:rgba(198,244,50,.35)}
+  .chip.vid{color:var(--sky); border-color:rgba(124,196,255,.35)}
+  .q{font-size:16px; line-height:1.4; margin:8px 0 6px; font-weight:500; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .meta{font-size:12.5px; color:var(--mute)}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:50%}
+  .d-baru{background:var(--lime)} .d-rakam{background:var(--amber)} .d-siap{background:var(--sky)}
+  .empty{text-align:center; color:var(--mute); padding:50px 10px; font-size:15px}
+  .empty b{display:block; font:500 28px var(--mono); color:var(--line); margin-bottom:8px}
+
+  /* butiran */
+  .back{display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--mute); padding:4px 0 12px; font-size:15px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px}
+  .card h3{margin:0 0 10px; font-size:13px; font-weight:600; color:var(--mute); text-transform:uppercase; letter-spacing:.08em}
+  .soalan{font-size:19px; line-height:1.45; font-weight:500; white-space:pre-wrap; word-break:break-word}
+  .kv{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:14px; margin-top:12px; color:var(--mute)}
+  .kv b{color:var(--text); font-weight:500}
+
+  .seg{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:4px}
+  .seg button{border:none; background:none; border-radius:10px; padding:11px 4px; font-size:14px; font-weight:600; color:var(--mute)}
+  .seg button[aria-pressed=true].baru{background:var(--lime); color:var(--lime-ink)}
+  .seg button[aria-pressed=true].rakam{background:var(--amber); color:#2A1C00}
+  .seg button[aria-pressed=true].siap{background:var(--sky); color:#00213A}
+
+  .field{display:flex; gap:8px}
+  .field input{flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); border-radius:12px; color:var(--text); font:15px var(--sans); padding:12px; outline:none}
+  .field input:focus{border-color:var(--mute)}
+  .btn{border:none; border-radius:12px; padding:12px 16px; font-weight:700; font-size:15px; background:var(--lime); color:var(--lime-ink); white-space:nowrap}
+  .btn.ghost{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
+  .btn[disabled]{opacity:.5}
+  .quick{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .quick button{background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:6px 12px; font-size:13px; color:var(--text)}
+  .vids a{display:block; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; word-break:break-all; text-decoration:none}
+
+  /* markdown pelan AI */
+  .md{font-size:15px; line-height:1.6; word-break:break-word}
+  .md h2{font-size:17px; margin:18px 0 8px; color:var(--lime)} .md h2:first-child{margin-top:0}
+  .md h3{font-size:15px; margin:14px 0 6px; text-transform:none; letter-spacing:0; color:var(--text)}
+  .md p{margin:8px 0} .md ul,.md ol{padding-left:22px; margin:6px 0}
+  .md code{font:13px var(--mono); background:var(--bg); padding:2px 6px; border-radius:6px; color:var(--amber)}
+  .md pre{position:relative; background:#07080A; border:1px solid var(--line); border-radius:12px; padding:14px; overflow-x:auto; margin:10px 0}
+  .md pre code{background:none; padding:0; color:#D6F5A8; font-size:13px; line-height:1.6}
+  .md pre .cp{position:absolute; top:8px; right:8px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; font-size:12px; padding:4px 9px; color:var(--text)}
+  .md table{border-collapse:collapse; font-size:13px} .md td,.md th{border:1px solid var(--line); padding:4px 8px}
+  .md hr{border:none; border-top:1px solid var(--line); margin:16px 0}
+  .md sub{color:var(--mute); font-size:12px}
+  .wait{display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px}
+  .pulse{width:10px; height:10px; border-radius:50%; background:var(--lime); animation:pl 1.2s ease-in-out infinite}
+  @keyframes pl{50%{opacity:.25; transform:scale(.7)}}
+  .tabs{display:flex; gap:6px; margin-bottom:10px; overflow-x:auto}
+  .tabs button{background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:5px 12px; font-size:12.5px; white-space:nowrap; color:var(--mute)}
+  .tabs button[aria-pressed=true]{color:var(--lime-ink); background:var(--lime); border-color:var(--lime)}
+
+  /* log masuk */
+  .login{max-width:440px; margin:8vh auto 0; padding:0 18px}
+  .login h1{font-size:34px; letter-spacing:-.04em; line-height:1.05; margin:18px 0 10px}
+  .login h1 em{font-style:normal; color:var(--lime)}
+  .login p{color:var(--mute); line-height:1.5; font-size:15px}
+  .login input{width:100%; margin:14px 0 10px; background:var(--panel); border:1px solid var(--line); border-radius:14px; color:var(--text); font:14px var(--mono); padding:14px; outline:none}
+  .login .btn{width:100%; padding:15px}
+
+  .toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(120px);
+         background:var(--text); color:var(--bg); padding:12px 18px; border-radius:14px; font-weight:600; font-size:14px; transition:transform .25s, opacity .25s; z-index:20; max-width:90vw; opacity:0; pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+  .toast.err{background:var(--rose); color:#2A0006}
+</style>
+</head>
+<body>
+
+<!-- LOG MASUK -->
+<section id="vLogin" class="login hidden">
+  <div class="mark" style="width:46px;height:46px;font-size:18px;border-radius:14px">&gt;_</div>
+  <h1>Meja <em>Jawapan</em></h1>
+  <p>Tempat awak baca soalan TanyaLinux, tanda status, simpan link video dan minta AI ubah pelan jawapan.</p>
+  <p>Tampal token GitHub awak (yang bermula <code style="font-family:var(--mono);color:var(--amber)">github_pat_</code>). Token disimpan dalam telefon ini sahaja.</p>
+  <input id="inToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+  <button class="btn" id="btnLogin">Masuk</button>
+  <p id="loginErr" style="color:var(--rose)"></p>
+</section>
+
+<!-- APP -->
+<div id="vApp" class="hidden">
+  <div class="top"><div class="top-in">
+    <div class="mark">&gt;_</div>
+    <div class="ttl">Meja Jawapan<small id="sub">TanyaLinux</small></div>
+    <div class="sp"></div>
+    <button class="icon-btn" id="btnRefresh" aria-label="Muat semula">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="icon-btn" id="btnOut" aria-label="Log keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+    </button>
+  </div></div>
+
+  <main class="wrap">
+    <!-- SENARAI -->
+    <section id="vList">
+      <div class="stats">
+        <button class="stat s-baru" data-f="baru" aria-pressed="true"><b id="nBaru">0</b><span>Baru</span></button>
+        <button class="stat s-rakam" data-f="rakam" aria-pressed="false"><b id="nRakam">0</b><span>Sedang rakam</span></button>
+        <button class="stat s-siap" data-f="siap" aria-pressed="false"><b id="nSiap">0</b><span>Dah jawab</span></button>
+      </div>
+      <input class="search" id="cari" type="search" placeholder="Cari soalan, nama, distro…">
+      <div id="list"></div>
+    </section>
+
+    <!-- BUTIRAN -->
+    <section id="vDetail" class="hidden">
+      <button class="back" id="btnBack">← Semua soalan</button>
+      <div class="card">
+        <div class="row"><span class="no" id="dNo"></span><span class="chip" id="dDistro"></span><span class="sp"></span><a id="dGh" target="_blank" rel="noopener" style="font-size:13px">Buka di GitHub ↗</a></div>
+        <div class="soalan" id="dSoalan" style="margin-top:10px"></div>
+        <div class="kv"><span>Nama</span><b id="dNama"></b><span>Dari</span><b id="dDari"></b><span>Masa</span><b id="dMasa"></b></div>
+      </div>
+
+      <div class="card">
+        <h3>Status</h3>
+        <div class="seg" id="seg">
+          <button class="baru" data-s="baru">Baru</button>
+          <button class="rakam" data-s="rakam">Sedang rakam</button>
+          <button class="siap" data-s="siap">Dah jawab</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Link video jawapan</h3>
+        <div class="vids" id="dVids"></div>
+        <div class="field">
+          <input id="inVid" type="url" placeholder="https://youtu.be/… atau TikTok">
+          <button class="btn" id="btnVid">Simpan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Pelan jawapan AI</h3>
+        <div class="tabs" id="dTabs"></div>
+        <div class="md" id="dPelan"></div>
+      </div>
+
+      <div class="card">
+        <h3>Minta AI ubah pelan</h3>
+        <div class="field">
+          <input id="inAi" placeholder="Cth: buat versi Shorts 60 saat">
+          <button class="btn" id="btnAi">Hantar</button>
+        </div>
+        <div class="quick" id="quick">
+          <button>Versi Shorts 60 saat</button>
+          <button>Lebih ringkas</button>
+          <button>Untuk pemula sangat baru</button>
+          <button>Fokus Linux Mint sahaja</button>
+          <button>Tambah langkah troubleshooting</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const REPO = "mohdrozaimi205/TanyaLinux";
+  const API = "https://api.github.com/repos/" + REPO;
+  const PENANDA = "<!-- tanyalinux -->";
+  const L_RAKAM = "sedang-rakam", L_SIAP = "dah-jawab";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  let token = ""; try { token = localStorage.getItem("tl_token") || ""; } catch {}
+  let semua = [], penapis = "baru", semasa = null, pemasaAi = null;
+
+  const toast = (m, err) => { const t = $("toast"); t.textContent = m; t.className = "toast show" + (err ? " err" : ""); clearTimeout(t._t); t._t = setTimeout(() => t.className = "toast", 2600); };
+
+  async function gh(path, opt = {}) {
+    const r = await fetch(path.startsWith("http") ? path : API + path, {
+      ...opt,
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", ...(opt.body ? {"Content-Type":"application/json"} : {}) },
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+    });
+    if (r.status === 401) { logKeluar(); throw new Error("Token tidak sah atau dah tamat. Sila masuk semula."); }
+    if (!r.ok && r.status !== 404 && r.status !== 422) throw new Error("GitHub ralat " + r.status);
+    return r.status === 204 ? null : r.json().catch(() => null);
+  }
+
+  // ---------- Log masuk ----------
+  function tunjuk(v) { $("vLogin").classList.toggle("hidden", v !== "login"); $("vApp").classList.toggle("hidden", v === "login"); }
+  function logKeluar() { try { localStorage.removeItem("tl_token"); } catch {} token = ""; tunjuk("login"); }
+
+  $("btnLogin").onclick = async () => {
+    token = $("inToken").value.trim(); $("loginErr").textContent = "";
+    if (!token) return;
+    $("btnLogin").disabled = true; $("btnLogin").textContent = "Menyemak…";
+    try {
+      const r = await fetch(API + "/issues?per_page=1", { headers: { "Authorization": "Bearer " + token } });
+      if (!r.ok) throw new Error();
+      try { localStorage.setItem("tl_token", token); } catch {}
+      $("inToken").value = ""; mula();
+    } catch { $("loginErr").textContent = "Token tak boleh guna. Pastikan token ada akses Issues untuk repo TanyaLinux."; token = ""; }
+    $("btnLogin").disabled = false; $("btnLogin").textContent = "Masuk";
+  };
+  $("btnOut").onclick = () => { if (confirm("Log keluar dari Meja Jawapan?")) logKeluar(); };
+
+  // ---------- Data ----------
+  function huraikan(i) {
+    const b = i.body || "";
+    const ambil = (k) => (b.match(new RegExp("\\*\\*" + k + "\\*\\*\\s*\\|\\s*([^|\\n]*)\\|")) || [])[1]?.trim() || "";
+    const soalan = ((b.split("### Soalan")[1] || "").split("\n---")[0] || i.title).trim().replace(/@​/g, "@");
+    const labels = (i.labels || []).map(l => l.name);
+    const status = i.state === "closed" || labels.includes(L_SIAP) ? "siap" : labels.includes(L_RAKAM) ? "rakam" : "baru";
+    return { no: i.number, soalan, nama: ambil("Nama") || "Tanpa nama", distro: ambil("Distro") || "—", dari: ambil("Dari") || "—",
+             masa: i.created_at, status, komen: i.comments, url: i.html_url, labels };
+  }
+
+  async function muat(senyap) {
+    const b = $("btnRefresh"); b.classList.add("spin");
+    try {
+      let hasil = [], page = 1;
+      while (page <= 5) {
+        const d = await gh(`/issues?state=all&per_page=100&page=${page}&sort=created&direction=desc`);
+        if (!Array.isArray(d) || !d.length) break;
+        hasil = hasil.concat(d); if (d.length < 100) break; page++;
+      }
+      semua = hasil.filter(i => !i.pull_request && (i.body || "").includes(PENANDA)).map(huraikan);
+      lukisSenarai();
+      if (semasa) { const s = semua.find(x => x.no === semasa.no); if (s) { semasa = s; lukisStatus(); } }
+    } catch (e) { if (!senyap) toast(e.message, true); }
+    b.classList.remove("spin");
+  }
+
+  const relatif = (t) => {
+    const s = (Date.now() - new Date(t)) / 1000;
+    if (s < 60) return "baru tadi"; if (s < 3600) return Math.floor(s/60) + " min lalu";
+    if (s < 86400) return Math.floor(s/3600) + " jam lalu"; if (s < 604800) return Math.floor(s/86400) + " hari lalu";
+    return new Date(t).toLocaleDateString("ms-MY", {day:"numeric", month:"short", year:"numeric"});
+  };
+
+  function lukisSenarai() {
+    const kira = { baru:0, rakam:0, siap:0 }; semua.forEach(s => kira[s.status]++);
+    $("nBaru").textContent = kira.baru; $("nRakam").textContent = kira.rakam; $("nSiap").textContent = kira.siap;
+    $("sub").textContent = kira.baru ? kira.baru + " soalan menunggu" : "Semua soalan dah diurus";
+    const q = $("cari").value.trim().toLowerCase();
+    const tapis = semua.filter(s => s.status === penapis && (!q || (s.soalan + " " + s.nama + " " + s.distro + " #" + s.no).toLowerCase().includes(q)));
+    if (!tapis.length) {
+      $("list").innerHTML = `<div class="empty"><b>$ _</b>${q ? "Tiada soalan sepadan." : penapis === "baru" ? "Tiada soalan baru. Rehat dulu ☕" : "Kosong buat masa ini."}</div>`;
+      return;
+    }
+    $("list").innerHTML = tapis.map(s => `
+      <button class="item" data-no="${s.no}">
+        <div class="row"><span class="dot d-${s.status}"></span><span class="no">#${s.no}</span><span class="chip">${esc(s.distro)}</span>
+          ${s.komen ? `<span class="chip ai">✦ pelan AI</span>` : ""}</div>
+        <div class="q">${esc(s.soalan)}</div>
+        <div class="meta">${esc(s.nama)} · ${esc(s.dari)} · ${relatif(s.masa)}</div>
+      </button>`).join("");
+  }
+
+  document.querySelectorAll(".stat").forEach(b => b.onclick = () => {
+    penapis = b.dataset.f; document.querySelectorAll(".stat").forEach(x => x.setAttribute("aria-pressed", x === b)); lukisSenarai();
+  });
+  $("cari").oninput = lukisSenarai;
+  $("list").onclick = (e) => { const b = e.target.closest(".item"); if (b) buka(+b.dataset.no); };
+
+  // ---------- Butiran ----------
+  async function buka(no) {
+    semasa = semua.find(s => s.no === no); if (!semasa) return;
+    $("vList").classList.add("hidden"); $("vDetail").classList.remove("hidden"); window.scrollTo(0,0);
+    try { history.pushState({no}, "", "#" + no); } catch {}
+    $("dNo").textContent = "#" + semasa.no; $("dDistro").textContent = semasa.distro;
+    $("dSoalan").textContent = semasa.soalan; $("dNama").textContent = semasa.nama; $("dDari").textContent = semasa.dari;
+    $("dMasa").textContent = new Date(semasa.masa).toLocaleString("ms-MY", {dateStyle:"medium", timeStyle:"short"});
+    $("dGh").href = semasa.url; lukisStatus();
+    $("dPelan").innerHTML = `<div class="wait"><span class="pulse"></span>Memuatkan…</div>`; $("dTabs").innerHTML = ""; $("dVids").innerHTML = "";
+    await muatKomen();
+  }
+
+  function tutup() {
+    clearInterval(pemasaAi); semasa = null;
+    $("vDetail").classList.add("hidden"); $("vList").classList.remove("hidden"); lukisSenarai();
+  }
+  $("btnBack").onclick = () => { try { history.back(); } catch { tutup(); } };
+  window.onpopstate = () => { if (semasa) tutup(); };
+
+  let pelanList = [];
+  async function muatKomen() {
+    const no = semasa?.no; if (!no) return 0;
+    const k = await gh(`/issues/${no}/comments?per_page=100`).catch(() => []);
+    if (!semasa || semasa.no !== no || !Array.isArray(k)) return 0;
+    pelanList = k.filter(c => c.body.startsWith("## 🤖"));
+    const vids = k.filter(c => c.body.startsWith("🎬")).map(c => (c.body.match(/https?:\/\/\S+/) || [])[0]).filter(Boolean);
+    $("dVids").innerHTML = vids.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">▶ ${esc(u)}</a>`).join("");
+    if (!pelanList.length) {
+      $("dPelan").innerHTML = `<div class="wait"><span class="pulse"></span>AI sedang menyediakan pelan… (biasanya ±1 minit)</div>`;
+    } else {
+      $("dTabs").innerHTML = pelanList.length > 1 ? pelanList.map((_, i) => `<button data-i="${i}" aria-pressed="${i === pelanList.length-1}">Versi ${i+1}</button>`).join("") : "";
+      lukisPelan(pelanList.length - 1);
+    }
+    return pelanList.length;
+  }
+  $("dTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#dTabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); lukisPelan(+b.dataset.i); };
+
+  function lukisPelan(i) {
+    const md = pelanList[i].body.replace(/^## 🤖[^\n]*\n/, "");
+    $("dPelan").innerHTML = DOMPurify.sanitize(marked.parse(md));
+    $("dPelan").querySelectorAll("pre").forEach(pre => {
+      const b = document.createElement("button"); b.className = "cp"; b.textContent = "Salin";
+      b.onclick = () => { navigator.clipboard?.writeText(pre.querySelector("code")?.innerText || pre.innerText).then(() => { b.textContent = "✓ Disalin"; setTimeout(() => b.textContent = "Salin", 1500); }); };
+      pre.appendChild(b);
+    });
+  }
+
+  function lukisStatus() { document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === semasa.status)); }
+
+  async function pastiLabel() {
+    for (const [name, color] of [[L_RAKAM, "FFC562"], [L_SIAP, "7CC4FF"]]) await gh("/labels", { method:"POST", body:{ name, color } }).catch(() => {});
+  }
+
+  $("seg").onclick = async (e) => {
+    const b = e.target.closest("button"); if (!b || !semasa || b.dataset.s === semasa.status) return;
+    const s = b.dataset.s, no = semasa.no, lama = semasa.status;
+    semasa.status = s; lukisStatus();
+    try {
+      await pastiLabel();
+      const lain = semasa.labels.filter(l => l !== L_RAKAM && l !== L_SIAP);
+      const labels = s === "rakam" ? [...lain, L_RAKAM] : s === "siap" ? [...lain, L_SIAP] : lain;
+      await gh(`/issues/${no}`, { method:"PATCH", body:{ labels, state: s === "siap" ? "closed" : "open" } });
+      semasa.labels = labels;
+      toast(s === "siap" ? "Ditanda: Dah jawab ✓" : s === "rakam" ? "Ditanda: Sedang rakam" : "Ditanda: Baru");
+      muat(true);
+    } catch (err) { semasa.status = lama; lukisStatus(); toast(err.message, true); }
+  };
+
+  $("btnVid").onclick = async () => {
+    const u = $("inVid").value.trim();
+    if (!/^https?:\/\/\S+$/.test(u)) return toast("Tampal link penuh bermula https://", true);
+    $("btnVid").disabled = true;
+    try { await gh(`/issues/${semasa.no}/comments`, { method:"POST", body:{ body: "🎬 **Video jawapan:** " + u } });
+          $("inVid").value = ""; toast("Link video disimpan"); await muatKomen(); }
+    catch (err) { toast(err.message, true); }
+    $("btnVid").disabled = false;
+  };
+
+  $("quick").onclick = (e) => { const b = e.target.closest("button"); if (b) { $("inAi").value = b.textContent; $("inAi").focus(); } };
+  $("btnAi").onclick = async () => {
+    const arahan = $("inAi").value.trim(); if (!arahan) return toast("Tulis apa yang AI patut ubah", true);
+    const no = semasa.no, sebelum = pelanList.length;
+    $("btnAi").disabled = true;
+    try {
+      await gh(`/issues/${no}/comments`, { method:"POST", body:{ body: "/ai " + arahan } });
+      $("inAi").value = ""; toast("Dihantar. AI sedang tulis pelan baru…");
+      $("dPelan").insertAdjacentHTML("afterbegin", `<div class="wait" id="aiWait" style="margin-bottom:12px"><span class="pulse"></span>Pelan baru sedang dijana (±1 minit)…</div>`);
+      clearInterval(pemasaAi); let cuba = 0;
+      pemasaAi = setInterval(async () => {
+        if (!semasa || semasa.no !== no || ++cuba > 24) { clearInterval(pemasaAi); $("aiWait")?.remove(); return; }
+        const n = await muatKomen(); if (n > sebelum) { clearInterval(pemasaAi); toast("Pelan baru siap ✦"); }
+      }, 10000);
+    } catch (err) { toast(err.message, true); }
+    $("btnAi").disabled = false;
+  };
+
+  $("btnRefresh").onclick = async () => { await muat(); if (semasa) muatKomen(); };
+
+  // ---------- Mula ----------
+  function mula() {
+    tunjuk("app"); muat();
+    setInterval(() => { if (!document.hidden) muat(true); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) muat(true); });
+  }
+  if (token) mula(); else tunjuk("login");
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
