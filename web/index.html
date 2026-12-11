@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TanyaLinux — Tanya apa saja pasal Linux</title>
+<meta name="description" content="Hantar soalan Linux anda. Jawapan datang dalam bentuk video tutorial guna terminal.">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EFE6; --paper-2:#EAE4D6; --ink:#15171C; --ink-2:#4A4E57; --mute:#8A8C90;
+    --tang:#FF5A1F; --tang-soft:#FFE3D6; --moss:#2F6B4F; --line:#15171C;
+    --radius:18px;
+    --sans:"Bricolage Grotesque", system-ui, sans-serif;
+    --mono:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans); color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(var(--paper-2) 1.2px, transparent 1.2px);
+    background-size:22px 22px; min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:620px; margin:0 auto; padding:28px 18px 60px}
+  header{display:flex; align-items:center; justify-content:space-between; margin-bottom:34px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:-.02em}
+  .logo{width:36px; height:36px; border-radius:10px; background:var(--ink); color:var(--paper);
+        display:grid; place-items:center; font-family:var(--mono); font-weight:600; font-size:15px;
+        box-shadow:3px 3px 0 var(--tang)}
+  .pill{font-family:var(--mono); font-size:12px; padding:6px 10px; border:1.5px solid var(--ink); border-radius:99px; background:#fff}
+  .pill i{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--moss); margin-right:6px; vertical-align:1px}
+
+  h1{font-size:clamp(38px, 10vw, 62px); line-height:.95; letter-spacing:-.045em; margin:0 0 14px; font-weight:800}
+  h1 em{font-style:normal; color:var(--tang)}
+  .lede{color:var(--ink-2); font-size:17px; line-height:1.5; margin:0 0 26px; max-width:46ch}
+
+  .prompt{font-family:var(--mono); font-size:13px; color:var(--ink-2); margin:0 0 10px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+  .prompt b{color:var(--moss); font-weight:600}
+  .prompt .cur{display:inline-block; width:8px; height:15px; background:var(--tang); vertical-align:-2px; animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .card{background:#fff; border:2px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:6px 6px 0 var(--ink)}
+  label.lbl{display:block; font-weight:700; font-size:14px; margin:0 0 8px}
+  label.lbl span{font-weight:500; color:var(--mute); font-family:var(--mono); font-size:12px; margin-left:6px}
+  .field{margin-bottom:20px}
+  input[type=text], textarea{
+    width:100%; font:inherit; font-size:16px; color:var(--ink); background:var(--paper);
+    border:1.5px solid transparent; border-radius:12px; padding:13px 14px; outline:none; transition:.15s;
+  }
+  input[type=text]:focus, textarea:focus{border-color:var(--ink); background:#fff}
+  textarea{min-height:150px; resize:vertical; font-family:var(--mono); font-size:15px; line-height:1.55}
+  .count{text-align:right; font-family:var(--mono); font-size:12px; color:var(--mute); margin-top:6px}
+  .count.warn{color:var(--tang)}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{font:500 14px var(--sans); padding:8px 14px; border-radius:99px; border:1.5px solid var(--ink);
+        background:#fff; color:var(--ink); cursor:pointer; transition:transform .1s, background .15s}
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed=true]{background:var(--ink); color:var(--paper)}
+
+  .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+
+  button.send{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    font:700 18px var(--sans); letter-spacing:-.01em; color:#fff; background:var(--tang);
+    border:2px solid var(--ink); border-radius:14px; padding:16px; cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink); transition:transform .1s, box-shadow .1s;
+  }
+  button.send:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink)}
+  button.send:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink)}
+  button.send[disabled]{opacity:.6; cursor:wait}
+  .spin{width:18px; height:18px; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .7s linear infinite; display:none}
+  button.send[disabled] .spin{display:block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .err{display:none; margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--tang-soft); color:#8A2A06; font-size:14px}
+  .err.show{display:block}
+
+  /* Berjaya */
+  .done{display:none; text-align:left}
+  .done.show{display:block; animation:pop .35s ease-out}
+  @keyframes pop{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .term{background:var(--ink); color:#E9E6DD; border-radius:14px; padding:18px; font-family:var(--mono); font-size:14px; line-height:1.7; margin-bottom:18px; overflow-x:auto}
+  .term .g{color:#7BD3A0} .term .o{color:#FF9A6B} .term .m{color:#8A8C90}
+  .done h2{font-size:28px; letter-spacing:-.03em; margin:0 0 8px}
+  .done p{color:var(--ink-2); line-height:1.5; margin:0 0 18px}
+  .ghost{width:100%; font:600 16px var(--sans); background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:14px; padding:14px; cursor:pointer}
+
+  .how{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:30px}
+  .step{background:transparent; border:1.5px dashed var(--ink-2); border-radius:14px; padding:14px 12px}
+  .step b{display:block; font-family:var(--mono); color:var(--tang); font-size:13px; margin-bottom:4px}
+  .step span{font-size:13.5px; line-height:1.35; color:var(--ink-2)}
+  footer{margin-top:34px; text-align:center; font-family:var(--mono); font-size:12px; color:var(--mute)}
+  @media (max-width:420px){ .how{grid-template-columns:1fr} .card{padding:18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">&gt;_</div>TanyaLinux</div>
+    <div class="pill"><i></i>terbuka</div>
+  </header>
+
+  <section id="formView">
+    <h1>Linux buat hal?<br><em>Tanya je.</em></h1>
+    <p class="lede">Tulis soalan anda. Jawapan akan datang dalam bentuk video tutorial, langkah demi langkah guna terminal.</p>
+
+    <p class="prompt" aria-hidden="true"><b>tetamu@tanyalinux</b>:~$ tanya --soalan <span class="cur"></span></p>
+
+    <form class="card" id="f" novalidate>
+      <div class="field">
+        <label class="lbl" for="soalan">Soalan anda</label>
+        <textarea id="soalan" name="soalan" maxlength="2000" placeholder="Contoh: Macam mana nak update semua app dalam Ubuntu guna terminal?" required></textarea>
+        <div class="count" id="count">0 / 2000</div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Distro yang anda guna <span>pilihan</span></label>
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Ubuntu</button>
+          <button type="button" class="chip">Linux Mint</button>
+          <button type="button" class="chip">Debian</button>
+          <button type="button" class="chip">Fedora</button>
+          <button type="button" class="chip">Arch</button>
+          <button type="button" class="chip">Lain-lain</button>
+          <button type="button" class="chip">Tak pasti</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="nama">Nama panggilan <span>pilihan</span></label>
+        <input type="text" id="nama" name="nama" maxlength="40" placeholder="Contoh: Ali" autocomplete="nickname">
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label>Laman web <input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button class="send" type="submit" id="btn"><span class="spin"></span><span id="btnTxt">Hantar soalan</span></button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+
+    <div class="how">
+      <div class="step"><b>01</b><span>Anda hantar soalan</span></div>
+      <div class="step"><b>02</b><span>Soalan masuk terus kepada saya</span></div>
+      <div class="step"><b>03</b><span>Jawapan keluar sebagai video tutorial</span></div>
+    </div>
+  </section>
+
+  <section class="card done" id="doneView" aria-live="polite">
+    <div class="term">
+      <div><span class="m">$</span> tanya --hantar</div>
+      <div class="g">✔ soalan diterima</div>
+      <div><span class="o">→</span> tiket <span id="tiket">#—</span></div>
+      <div class="m"># nantikan video tutorial</div>
+    </div>
+    <h2>Terima kasih!</h2>
+    <p>Soalan anda dah sampai. Simpan nombor tiket di atas, ia akan disebut dalam video jawapan nanti.</p>
+    <button class="ghost" id="again" type="button">Tanya soalan lain</button>
+  </section>
+
+  <footer>TanyaLinux · soalan dijawab melalui video</footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const opened = Date.now();
+  let workerUrl = "";
+  let distro = "";
+
+  fetch("config.json", {cache:"no-store"}).then(r => r.json()).then(c => { workerUrl = (c.workerUrl || "").trim(); }).catch(() => {});
+
+  const ta = $("soalan"), count = $("count");
+  ta.addEventListener("input", () => {
+    count.textContent = ta.value.length + " / 2000";
+    count.classList.toggle("warn", ta.value.length > 1800);
+  });
+
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") === "true";
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed","false"));
+    if (!on) { b.setAttribute("aria-pressed","true"); distro = b.textContent; } else distro = "";
+  });
+
+  const showErr = (m) => { const e = $("err"); e.textContent = m; e.classList.add("show"); };
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("err").classList.remove("show");
+    const soalan = ta.value.trim();
+    if (soalan.length < 10) { showErr("Soalan terlalu pendek. Tulis sekurang-kurangnya 10 huruf."); ta.focus(); return; }
+    if (!workerUrl || workerUrl.includes("GANTI")) { showErr("Sistem belum siap disambung. Cuba lagi nanti."); return; }
+
+    const btn = $("btn"); btn.disabled = true; $("btnTxt").textContent = "Menghantar…";
+    try {
+      const r = await fetch(workerUrl, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ soalan, distro, nama: $("nama").value.trim(), website: $("website").value, ms: Date.now() - opened, sumber:"web" })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.ralat || "Gagal menghantar.");
+      $("tiket").textContent = d.nombor ? "#" + d.nombor : "#ok";
+      $("formView").style.display = "none";
+      $("doneView").classList.add("show");
+      window.scrollTo({top:0, behavior:"smooth"});
+    } catch (err) {
+      showErr(err.message === "Failed to fetch" ? "Tiada sambungan internet. Cuba lagi." : err.message);
+    } finally {
+      btn.disabled = false; $("btnTxt").textContent = "Hantar soalan";
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    ta.value = ""; $("nama").value = ""; count.textContent = "0 / 2000";
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed","false")); distro = "";
+    $("doneView").classList.remove("show"); $("formView").style.display = "";
+    ta.focus();
+  });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
