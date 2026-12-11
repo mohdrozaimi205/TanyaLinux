@@ -5,6 +5,11 @@ on:
     types: [opened]
   issue_comment:
     types: [created]
+  workflow_dispatch:
+    inputs:
+      nombor:
+        description: "Nombor soalan (Issue) untuk dijana semula"
+        required: true
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 jobs:
   rancang:
     if: >
+      github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && contains(github.event.issue.body, '<!-- tanyalinux -->')) ||
       (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/ai') &&
        github.event.comment.user.login == github.repository_owner)

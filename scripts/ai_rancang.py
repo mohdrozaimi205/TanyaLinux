@@ -48,20 +48,24 @@ Hanya jika soalan kabur; jika jelas tulis "Tiada".
 Jangan reka arahan atau pakej yang tidak wujud. Jika tidak pasti, katakan perlu disemak."""
 
 
-def api(url, data=None, method=None):
+def api(url, data=None, method=None, accept="application/vnd.github+json"):
     req = urllib.request.Request(
         url,
         data=json.dumps(data).encode() if data is not None else None,
         method=method or ("POST" if data is not None else "GET"),
         headers={
             "Authorization": f"Bearer {TOKEN}",
-            "Accept": "application/vnd.github+json",
+            "Accept": accept,
             "Content-Type": "application/json",
             "User-Agent": "TanyaLinux-AI",
         },
     )
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode() or "{}")
+    with urllib.request.urlopen(req, timeout=180) as r:
+        teks = r.read().decode("utf-8", "replace")
+        try:
+            return json.loads(teks or "{}")
+        except json.JSONDecodeError:
+            raise RuntimeError(f"Jawapan bukan JSON (HTTP {r.status}, {r.headers.get('Content-Type')}): {teks[:300]!r}")
 
 
 def tanya_ai(mesej):
@@ -69,7 +73,8 @@ def tanya_ai(mesej):
     for model in MODELS:
         try:
             res = api("https://models.github.ai/inference/chat/completions",
-                      {"model": model, "messages": mesej, "temperature": 0.4})
+                      {"model": model, "messages": mesej, "temperature": 0.4, "stream": False},
+                      accept="application/json")
             return res["choices"][0]["message"]["content"], model
         except urllib.error.HTTPError as e:
             ralat = f"{model}: HTTP {e.code} {e.read().decode()[:300]}"
@@ -80,7 +85,10 @@ def tanya_ai(mesej):
     raise SystemExit("Semua model gagal. " + ralat)
 
 
-issue = EVENT["issue"]
+if "issue" in EVENT:
+    issue = EVENT["issue"]
+else:  # dijalankan manual (workflow_dispatch) dengan nombor Issue
+    issue = api(f"https://api.github.com/repos/{REPO}/issues/{EVENT['inputs']['nombor']}")
 nombor = issue["number"]
 arahan_tambahan = ""
 if "comment" in EVENT:
