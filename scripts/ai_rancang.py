@@ -1,5 +1,5 @@
 """
-TanyaLinux — AI rancang jawapan (GitHub Models)
+TanyaLinux — AI rancang jawapan (Google Gemini)
 Dijalankan oleh GitHub Actions bila:
   1. Soalan baru masuk (Issue baru dengan penanda <!-- tanyalinux -->)
   2. Pemilik repo komen "/ai ..." pada Issue (cth: "/ai buat lebih ringkas untuk Shorts")
@@ -14,7 +14,8 @@ import urllib.error
 TOKEN = os.environ["GITHUB_TOKEN"]
 REPO = os.environ["GITHUB_REPOSITORY"]
 EVENT = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
-MODELS = [m.strip() for m in os.environ.get("MODEL", "openai/gpt-4.1,openai/gpt-4o,openai/gpt-4o-mini").split(",") if m.strip()]
+GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+MODELS = [m.strip() for m in os.environ.get("MODEL", "gemini-flash-latest,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest").split(",") if m.strip()]
 
 SISTEM = """Anda pembantu kepada Abang Mie, pembuat video tutorial Linux di YouTube/TikTok.
 Abang Mie menjawab soalan viewer melalui video, menunjukkan langkah guna TERMINAL.
@@ -69,19 +70,34 @@ def api(url, data=None, method=None, accept="application/vnd.github+json"):
 
 
 def tanya_ai(mesej):
+    if not GEMINI_KEY:
+        raise SystemExit("GEMINI_API_KEY belum ditetapkan dalam Settings > Secrets and variables > Actions.")
+    sistem = "\n".join(m["content"] for m in mesej if m["role"] == "system")
+    pengguna = "\n".join(m["content"] for m in mesej if m["role"] == "user")
+    badan = {
+        "systemInstruction": {"parts": [{"text": sistem}]},
+        "contents": [{"role": "user", "parts": [{"text": pengguna}]}],
+        "generationConfig": {"temperature": 0.4},
+    }
     ralat = ""
     for model in MODELS:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=json.dumps(badan).encode(), method="POST",
+            headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY},
+        )
         try:
-            res = api("https://models.github.ai/inference/chat/completions",
-                      {"model": model, "messages": mesej, "temperature": 0.4, "stream": False},
-                      accept="application/json")
-            return res["choices"][0]["message"]["content"], model
+            with urllib.request.urlopen(req, timeout=180) as r:
+                res = json.loads(r.read().decode("utf-8", "replace"))
+            teks = "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"] if not p.get("thought"))
+            if teks.strip():
+                return teks, model
+            ralat = f"{model}: jawapan kosong"
         except urllib.error.HTTPError as e:
             ralat = f"{model}: HTTP {e.code} {e.read().decode()[:300]}"
-            print("Cuba model lain —", ralat)
         except Exception as e:  # noqa
             ralat = f"{model}: {e}"
-            print("Cuba model lain —", ralat)
+        print("Cuba model lain —", ralat)
     raise SystemExit("Semua model gagal. " + ralat)
 
 
@@ -104,7 +120,7 @@ jawapan, model = tanya_ai([
 ])
 
 kepala = "## 🤖 Pelan jawapan AI" + (f" (diubah: _{arahan_tambahan}_)" if arahan_tambahan else "")
-kaki = (f"\n\n---\n<sub>Dijana oleh GitHub Models (`{model}`). Semak semula arahan sebelum rakam. "
+kaki = (f"\n\n---\n<sub>Dijana oleh Google Gemini (`{model}`). Semak semula arahan sebelum rakam. "
         f"Nak versi lain? Komen `/ai` diikuti arahan anda, cth `/ai buat versi Shorts 60 saat`.</sub>")
 
 api(f"https://api.github.com/repos/{REPO}/issues/{nombor}/comments", {"body": f"{kepala}\n\n{jawapan}{kaki}"})
